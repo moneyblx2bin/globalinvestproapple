@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Invest Pro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #000;
+            --secondary: #007AFF;
+            --background: #FAFAFA;
+            --surface: #FFFFFF;
+            --text-primary: #000;
+            --text-secondary: #6E6E73;
+            --border: #E5E5EA;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+            --success: #34C759;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header - Apple Style */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 12px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        /* Auth Required Overlay */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-overlay-content {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 2rem;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Deposit Modal */
+        .deposit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(40px);
+            z-index: 5000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .deposit-container {
+            background: var(--surface);
+            border-radius: 32px;
+            width: 100%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .deposit-close {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .deposit-close:hover {
+            background: var(--border);
+            color: var(--primary);
+        }
+
+        .deposit-header {
+            padding: 60px 32px 20px;
+            text-align: center;
+        }
+
+        .deposit-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .deposit-subtitle {
+            color: var(--success);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .deposit-info {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 1px solid rgba(0,122,255,0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .deposit-info p {
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .deposit-info strong {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: var(--surface);
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(0,122,255,0.1);
+        }
+
+        .form-input:disabled {
+            background: #f8f9fa;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+
+        .deposit-address {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            font-family: 'SF Mono', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            word-break: break-all;
+            position: relative;
+            margin-bottom: 20px;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .deposit-submit {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--success), #30D158);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            margin-top: 10px;
+        }
+
+        .deposit-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .deposit-submit:disabled {
+            background: var(--border);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            padding: 120px 20px 80px;
+            background: linear-gradient(135deg, #FAFAFA 0%, #F5F5F7 100%);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 16px;
+        }
+
+        .btn-primary:hover {
+            background: #111;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Auth Modals - Separate Full Screen */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(40px);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-form-container {
+            background: var(--surface);
+            border-radius: 32px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 32px 64px rgba(0,0,0,0.3);
+        }
+
+        .auth-header {
+            padding: 40px 32px 0;
+            text-align: center;
+        }
+
+        .auth-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .form-content {
+            padding: 32px;
+            padding-top: 0;
+        }
+
+        .select-country {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: var(--surface);
+            font-family: inherit;
+        }
+
+        .select-country:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(0,122,255,0.1);
+        }
+
+        .select-country {
+            appearance: none;
+            background: var(--surface) url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") no-repeat right 20px center;
+            background-size: 18px;
+            padding-right: 56px;
+        }
+
+        .auth-footer {
+            padding: 0 32px 40px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 24px;
+            color: var(--text-secondary);
+        }
+
+        .switch-link a {
+            color: var(--secondary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Plans Section - Hidden Until Login */
+        .section {
+            padding: 100px 0;
+            display: none;
+        }
+
+        .section.show {
+            display: block;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 4rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .plan-card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-12px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--secondary);
+        }
+
+        .plan-number {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .plan-badge {
+            background: linear-gradient(135deg, #34C759, #30D158);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 1rem 0;
+            display: inline-block;
+        }
+
+        .plan-amount {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .balance-card {
+            text-align: center;
+        }
+
+        .balance-amount {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        .wallet-input {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.2rem;
+            border-radius: 16px;
+            font-family: 'SF Mono', monospace;
+            font-size: 1rem;
+            border: none;
+            width: 100%;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .wallet-input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .referral-section {
+            background: linear-gradient(135deg, var(--success), #30D158);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .referral-section h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .referral-section p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: rgba(52, 199, 89, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            z-index: 6000;
+            font-weight: 500;
+            display: none;
+            min-width: 300px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 100px 20px 60px;
+            }
+            
+            .auth-form-container, .deposit-container {
+                margin: 20px;
+                max-height: 95vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">Global Invest Pro</div>
+            <div style="display: flex; gap: 16px;">
+                <button id="loginBtn" class="btn-primary" onclick="showLoginModal()">
+                    <i class="fas fa-sign-in-alt"></i> دخول
+                </button>
+                <button id="registerBtn" class="btn-primary" style="background: var(--secondary);" onclick="showRegisterModal()">
+                    <i class="fas fa-user-plus"></i> إنشاء حساب
+                </button>
+                <button id="logoutBtn" class="btn-primary" style="display: none;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> خروج
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content container">
+            <h1>استثمر بذكاء<br>واكسب مستقبلك</h1>
+            <p>العائد اليومي يصل إلى 5% مع أمان تام ودعم على مدار 24 ساعة</p>
+            <div>
+                <button class="btn-primary" onclick="requireAuth('plans')" style="font-size: 1.2rem;">
+                    <i class="fas fa-rocket"></i> ابدأ الاستثمار الآن
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Required Overlay -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-overlay-content">
+            <h3><i class="fas fa-lock" style="color: var(--secondary); margin-left: 8px;"></i> تسجيل الدخول مطلوب</h3>
+            <p>للوصول لعروض الاستثمار، يجب عليك تسجيل الدخول أو إنشاء حساب</p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button class="btn-primary" onclick="showLoginModal()">دخول</button>
+                <button class="btn-primary" style="background: var(--secondary);" onclick="showRegisterModal()">إنشاء حساب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="deposit-modal">
+        <div class="deposit-container">
+            <button class="deposit-close" onclick="closeDepositModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="deposit-header">
+                <h1 class="deposit-title">إيداع الأموال</h1>
+                <p class="deposit-subtitle">📈 خطوة واحدة للبدء في الاستثمار</p>
+                <div class="deposit-info">
+                    <p><strong>✅ يمكنك التحويل من أي منصة عملات مشفرة تدعم USDT (TRC20)</strong></p>
+                    <p><strong>💰 الحد الأدنى للإيداع: $100.00</strong></p>
+                </div>
+            </div>
+            <div style="padding: 0 32px 40px;">
+                <form onsubmit="submitDeposit(event)">
+                    <div class="form-group">
+                        <label class="form-label">نوع الشبكة</label>
+                        <input type="text" class="form-input" value="TRC20" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المبلغ المراد إيداعه ($)</label>
+                        <input type="number" id="depositAmount" class="form-input" min="100" step="0.01" placeholder="100.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">عنوان الإيداع الخاص بك</label>
+                        <div class="deposit-address" id="depositAddress">
+                            <button type="button" class="copy-btn" onclick="copyDepositAddress()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            سيتم تحميل العنوان...
+                        </div>
+                    </div>
+                    <button type="submit" class="deposit-submit" id="depositSubmitBtn" disabled>
+                        <i class="fas fa-check"></i> تسجيل الإيداع
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plans Section - Hidden Until Login -->
+    <section id="plans" class="section">
+        <div class="container">
+            <h2 class="section-title">خطط الاستثمار المتدرجة ⭐</h2>
+            <div class="plans-grid" id="plansContainer"></div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section">
+        <div class="container">
+            <div class="dashboard-grid">
+                <div class="card balance-card">
+                    <h3 style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">💰 رصيدك الحالي</h3>
+                    <div class="balance-amount" id="userBalance">$0.00</div>
+                    <p style="color: var(--text-secondary);">مرحباً، <span id="userName" style="color: var(--secondary); font-weight: 600;"></span></p>
+                    
+                    <div class="referral-section">
+                        <h4><i class="fas fa-gift"></i> رابط دعوتك الخاص</h4>
+                        <p>ستحصل على <strong>$2</strong> لكل مستخدم جديد يقوم بالإيداع على المنصة!</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+                        <i class="fas fa-wallet" style="margin-left: 8px; color: var(--secondary);"></i>
+                        عنوان محفظتك لاستلام الأرباح (TRC20)
+                    </h3>
+                    
+                    <div class="form-group">
+                        <input type="text" id="walletAddress" class="wallet-input" placeholder="TD7oJ6v4n5TqP8x2Y3z9a1bC4dE7fG0hK2L3mN5pR8sT1uV4wX7yZ0..." required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal - Full Screen -->
+    <div id="loginModal" class="auth-modal">
+        <div class="auth-form-container">
+            <div class="auth-header">
+                <h1 class="auth-title">تسجيل الدخول</h1>
+                <p class="auth-subtitle">مرحباً بعودتك! أدخل بياناتك للمتابعة</p>
+            </div>
+            <div class="form-content">
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" id="loginEmail" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور</label>
+                        <input type="password" id="loginPassword" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رمز الإيداع الخاص بك</label>
+                        <input type="text" id="loginDepositCode" class="form-input" placeholder="أدخل رمز الإيداع الخاص بك" required>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-arrow-left" style="margin-left: 8px;"></i>
+                        الدخول للحساب
+                    </button>
+                </form>
+            </div>
+            <div class="auth-footer">
+                <div class="switch-link">
+                    ليس لديك حساب؟ <a href="#" onclick="switchToRegister()">إنشاء حساب جديد</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal - Full Screen -->
+    <div id="registerModal" class="auth-modal">
+        <div class="auth-form-container">
+            <div class="auth-header">
+                <h1 class="auth-title">إنشاء حساب</h1>
+                <p class="auth-subtitle">ابدأ رحلتك الاستثمارية معنا اليوم</p>
+            </div>
+            <div class="form-content">
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label class="form-label">الاسم الكامل</label>
+                        <input type="text" id="regName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" id="regEmail" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الدولة</label>
+                        <select id="regCountry" class="form-input select-country" required>
+                            <option value="">اختر دولتك</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور</label>
+                        <input type="password" id="regPassword" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">عنوان محفظتك لاستلام الأرباح (TRC20)</label>
+                        <input type="text" id="walletAddressReg" class="form-input" placeholder="TD7oJ6v4n5TqP8x2Y3z9a1bC4dE7fG0hK2L3mN5pR8sT1uV4wX7yZ0..." required>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-user-plus" style="margin-left: 8px;"></i>
+                        إنشاء حسابي
+                    </button>
+                </form>
+            </div>
+            <div class="auth-footer">
+                <div class="switch-link">
+                    لديك حساب بالفعل؟ <a href="#" onclick="switchToLogin()">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ✅ دول الشرق الأوسط + أوروبا (100+ دولة)
+        const countries = [
+            // 🌍 دول الشرق الأوسط (كاملة)
+            'الإمارات العربية المتحدة 🇦🇪',
+            'المملكة العربية السعودية 🇸🇦', 
+            'مملكة البحرين 🇧🇭',
+            'جمهورية قطر 🇶🇦',
+            'سلطنة عُمان 🇴🇲',
+            'جمهورية مصر العربية 🇪🇬',
+            'المملكة الأردنية الهاشمية 🇯🇴',
+            'جمهورية لبنان 🇱🇧',
+            'الجمهورية العربية السورية 🇸🇾',
+            'جمهورية العراق 🇮🇶',
+            'دولة فلسطين 🇵🇸',
+            'جمهورية اليمن 🇾🇪',
+            'المملكة المغربية 🇲🇦',
+            'الجمهورية الجزائرية 🇩🇿',
+            'جمهورية تونس 🇹🇳',
+            'جمهورية ليبيا 🇱🇾',
+            'جمهورية السودان 🇸🇩',
+            'جمهورية الصومال 🇸🇴',
+            'جمهورية إثيوبيا 🇪🇹',
+            'جمهورية إريتريا 🇪🇷',
+            'جمهورية جيبوتي 🇩🇯',
+            
+            // 🇹🇷 تركيا والخليج الموسع
+            'جمهورية تركيا 🇹🇷',
+            'جمهورية إيران 🇮🇷',
+            'جمهورية أفغانستان 🇦🇫',
+            'جمهورية باكستان 🇵🇰',
+            
+            // 🌍 أوروبا (كاملة - 44 دولة)
+            'المملكة المتحدة 🇬🇧',
+            'جمهورية ألمانيا 🇩🇪',
+            'الجمهورية الفرنسية 🇫🇷',
+            'إيطاليا 🇮🇹',
+            'إسبانيا 🇪🇸',
+            'هولندا 🇳🇱',
+            'بلجيكا 🇧🇪',
+            'السويد 🇸🇪',
+            'النرويج 🇳🇴',
+            'الدنمارك 🇩🇰',
+            'فنلندا 🇫🇮',
+            'سويسرا 🇨🇭',
+            'النمسا 🇦🇹',
+            'اليونان 🇬🇷',
+            'البرتغال 🇵🇹',
+            'بولندا 🇵🇱',
+            'التشيك 🇨🇿',
+            'المجر 🇭🇺',
+            'سلوفاكيا 🇸🇰',
+            'سلوفينيا 🇸🇮',
+            'كرواتيا 🇭🇷',
+            'صربيا 🇷🇸',
+            'رومانيا 🇷🇴',
+            'بلغاريا 🇧🇬',
+            'أيسلندا 🇮🇸',
+            'أيرلندا 🇮🇪',
+            'لاتفيا 🇱🇻',
+            'ليتوانيا 🇱🇹',
+            'إستونيا 🇪🇪',
+            'قبرص 🇨🇾',
+            'مالطا 🇲🇹',
+            'لوكسمبورغ 🇱🇺',
+            'مقدونيا الشمالية 🇲🇰',
+            'ألبانيا 🇦🇱',
+            'البوسنة والهرسك 🇧🇦',
+            'الجبل الأسود 🇲🇪',
+            'كوسوفو 🇽🇰',
+            'مولدوفا 🇲🇩',
+            'أوكرانيا 🇺🇦',
+            'بيلاروسيا 🇧🇾',
+            'ليختنشتاين 🇱🇮',
+            'أندورا 🇦🇩',
+            'موناكو 🇲🇨',
+            'سان مارينو 🇸🇲',
+            'الفاتيكان 🇻🇦'
+        ];
+
+        // Investment Plans
+        const investmentPlans = [
+            { amount: 100, profit: '2.8%', duration: '15 يوم', bonus: '5%', number: 1 },
+            { amount: 150, profit: '3.0%', duration: '20 يوم', bonus: '7%', number: 2 },
+            { amount: 200, profit: '3.2%', duration: '25 يوم', bonus: '8%', number: 3 },
+            { amount: 250, profit: '3.4%', duration: '30 يوم', bonus: '9%', number: 4 },
+            { amount: 300, profit: '3.6%', duration: '35 يوم', bonus: '10%', number: 5 },
+            { amount: 400, profit: '3.8%', duration: '40 يوم', bonus: '12%', number: 6, featured: true },
+            { amount: 500, profit: '4.0%', duration: '45 يوم', bonus: '15%', number: 7 },
+            { amount: 600, profit: '4.2%', duration: '50 يوم', bonus: '18%', number: 8 },
+            { amount: 800, profit: '4.5%', duration: '55 يوم', bonus: '20%', number: 9 },
+            { amount: 1000, profit: '5.0%', duration: '60 يوم', bonus: '25%', number: 10, featured: true }
+        ];
+
+        // 100 TRC20 Deposit Addresses
+        const depositAddresses = [
+            'TDZWtHpFwVqX7jPrsJ3EiVgAoTutcW73sx', 'TCqq2m8TWh9SnsnkW2DjrWCgZRtCMxHT6a', 'TJHjCN5zwDsyRZn517UUkQGJ62JM3xnFgE',
+            'TTjE6mvz6Y1Yc5taJ3JtuDZMYNqU1vvPEY', 'TS9BA3hqYThQfnmiHWQKMXw2kK7hqoqSvL', 'TR1zAoqQBzEfGpmLgGqrkyxLFruheXfvnF',
+            'TYSQ621PPS9MJZNBEy8mJwCkXKC5FgPr9g', 'TVctFqVuiFc6LcZ8AfbxJuZsZoQqJTyWew', 'TAap6XpTDMaHuJHnyRSShekVHt58EhCvRZ',
+            'TUdgq2xTvVWTsinQW5wizUnv9bu4sj5ixG', 'TBwK5xeVYvp3squnAerG29MGkVrJoaYPWr', 'TUZoWQV6fVSi87hN8E82X1Dzsr7GWqdXVL',
+            'TSJmQQ4ycPSdxmkRAnDiobh8HicDhPUa3F', 'TQVeBPDa21k9VWsTwD1EnUAdjg8LN4jQNr', 'TN5MzLxKqSHp2UYRnnavmREYaBw79H6XAr',
+            'TEhZr5UgGwLWpFvMxsnMLe5sb8xDvGoTjh', 'TPmYivmaYHJVQ5SA8RLwTyRkAzNEf9itCz', 'TGL1DyR3JBz7k2q1p9rRSE1YXahUcFHE6e',
+            'TGAX4FEUXsziau54XiTmTaNcxbvLG1X6cU', 'TV3kDyYbwBr3nWr7vftckkXmPTPKFapdog', 'TWmh64y7EwGZCv3ddVcUUrVEFoNP76dFdy',
+            'TSyJ4c2eKhqskEXJ3uT3LZ3zL7CuKUmHc4', 'TXzFwCc6MHDeK5CM4QQJYrAtprSoFawCPb', 'TLfDtA585KV9jiCsdKUPK1ZjbGh8cvHVXW',
+            'TBY55TxPYnPgFXnDMZ4xDWKkBkxaHgMk7V', 'TUubqUMFeoyixcchZEDDFBjGcZYNkssYHx', 'THbU9VLoDK54bd1U3C8CQxTzv1kirX9usq',
+            'TWxGZXCJyukSnqVLbKRDCEzmL4FQntCLB7', 'TRXfw3aQViCdJPpT4mfemVQrjuRv5E4Rsd', 'TPMnAV7ZziKU98dcUHTgWCwZadm6oDDCYa',
+            'TJVrbyfUJTxkKp4SLKG897USY3bhNoELU7', 'TTjhD4ebUTzstTTzbtzLuxChyp1xvrmaeK', 'TBLYXGWbHYmzMEQN8897wHVEbZvxdkNz9Q',
+            'TYvBkQgk72fexQhQCJ6AxCnLWW9g9SJtLM', 'TSqiFt4RUVk8iczmyhPHHohruKCEfcociQ', 'TU4GPaPaDxjVmSRJCbQmUiwv6mrdanKofx',
+            'TYNYz5sMnJcmRada1nww2VFjE78tgtjXzY', 'TG6LKzfGMXtP1tcQfizBuEbQzzUWV7WWK4', 'TPdaFQZMaFWv53VCCqm869P6LPAQCk3EU2',
+            'TTZkPFNE45Yt7GXqQJEVncH2KfSuRq4tkH', 'TNY6hibEgkcfN1HoxEHz2QANZutSaZKHjd', 'TBpfNKq5qnKMVXikNEFrUCBzBbedPffirp',
+            'TFGo7AzRS2EQf9PHmdFoHaEF7KcjkbaBrS', 'TPTY4HQ8NmGue6pTUTUESgYYhYUnh6mTAA', 'TSq2LxhKV1VwQbJupwqz9nvGzTzHmpfpcR',
+            'TC3qDhkuCmERYAP8tUs3iQKnCMTdAwjrfh', 'TUmErsbmxPPC2uKvMu4GyezFv18gFswtYs', 'TWZDVAHVzatXCTaE94F9EageMzbxwGTUu3',
+            'TN4DAuEc9Z3P9G3UviHu5hi2gGj7378SRt', 'TMHumPLWyHbvuYMAGiVXoSSA9sGBaw6gPR', 'TK3LoAgMr8BrAx6xvqqBeKE55wC5U4E7Go',
+            'THYS59RXsPCwMsGdR88eSr2QpLLfpD8JKY', 'TExFride3fgWHUt1j8FKgFG7c7koZJjitr', 'TTGLZxCGh2MWdidL4WwcGzeu1hVr7EjqJo',
+            'TYR36mx9ZXY8NxR7U2vpTwruzQokmfd9xg', 'TEE1Va6wfExdLHt5mmTU7Tmfu1VTs4MbrN', 'TQd4jtToSaMQPSY2kLi37T18nyLm6obXYM',
+            'TSQNGoyfsPyCR5hzuWrV3XU3ji9sqFuaAD', 'TGfhYfP3ACwm3UkHqLffQThHSgsY3XHiLr', 'TEjQ7EBRj3gNLcZ9PwP4fxHRJGr1GjVpea',
+            'TDohtNbz8p7K4GcQ3pgeeZeErkC3NXLPJ9', 'TBheUbRVizZJpmaTR8e9e7yM81KpB914QE', 'TPergNe7ecJCK9wsnNaoX5tbJnC899Z7Qh',
+            'TUuh91eVjyM9rgPqwkpVZiK7z55B4swTEs', 'TBVfjK16NNWjw7T2pytX3JnBh3f6Qjhzw6', 'TNC792cwQ4bpVEYDy3eYrE9434UKVzDw3w',
+            'TEk2LHeNrykktoXLoMLzLVccxc6aznnTGM', 'TRijKnVdyjX9GuxqhXQRJ2UpoP63EAH1Sn', 'TStQh5JHL1cDZKzkD8jUnUh39zUuriUhvW',
+            'TYf4F81VJTznyY7ZP7Ch2o1PuBNfXgtcBD', 'TTGJor6XcnCFk9tCwm5Bv3QQAdMHWQe6ER', 'TLuJyNGHmxhi3bDk8HxcQCJ5vWAdLLZnXL',
+            'TTYFveQkLVq76XR3fYaHtotMordQZdG2Wa', 'TFZuDZgAcUkTPjKwcFrkuKVaY18gy93rJ5', 'TPfdUB8XJpC8eiWYR8mT2H5BHzafjkop6i',
+            'TUKP1MvMB1ZYtQ2DS7RFi9yG4JNaeTJd7K', 'TVDzyEATD2ewChBxy5tEotRXE1yPsdjVNk', 'TEtsrMfjWaqWKfWwXfdZZ4eueoG8E3YfWt',
+            'TBLUV8Dnk2rbhSGzSGNFDNaPjsHeBEh7qq', 'TKsM5tyzx2FvJjaPX3SB8jZDcHvDry4Htj', 'TJtW54m4paNhXQfmLPY6DdDW7H6SKpWffi',
+            'TWjGRviCJuuHduZ5uAczKXXtgCaGCBxWY9', 'TEhKs8P2XoMz96sZmbuCjepHrs5tc9ZBSn', 'TGy3M3RYkjB2zwzibGcfgDp5r6EZSzNPKU',
+            'TLydwingGVfMvb7Jbj53TpqsHb8WaPTZw9', 'TA4zNXNixbiEFHyZLdUUE7GbjcU5vM3Xty', 'TMjpNFuFaWtRhHoCcSqS9qJSJ9iqbpsaoR',
+            'TBNE51S8ULNLemdWYTUzpioVssLzTbCtK1', 'TR5ND7YERfPTiJmXG3cELehrCoRbQL5zNE', 'TDFwob6DbSiXYdA6JjD3fSFCpbkm5hXeNq',
+            'TSjuCqDtUGWE8UYeLTsGUw3M5xHBQic8h2', 'TAd2sixgTspyC6L6rbXJuC2B2ykMuKx2jY', 'TT7kw5ErHo8TpnhLhCHQaavVkwm64AgwBH',
+            'TGboJtpg1mBj14mroAXmEHyBQYtQYeXVdN', 'TLiz1z6q15JCrHQKSbbhooXwnpFHs4GQZL', 'TT8xCq7ezLhgJju1kuTektyxiRyneG2Yxf',
+            'TNAjZCsqexZztzJjL3pZs4emY9xfgEGmvx', 'TJ4bkaUQZBaPzCtUJ6Rkfyq1jW7eb5W78C', 'TYcKDLV1nZkQHAgmWjGfkrwa4eqPfUUxX8',
+            'TE9zckiwePDAuZtSwmJ2vYhMmJHckBJUvL'
+        ];
+
+        // Telegram Config
+        const BOT_TOKEN = '8047840179:AAEvJU1fMFyFhQ1YWL-3OuidVSPTcdmjlbc';
+        const CHAT_ID = '7532169396';
+
+        let users = JSON.parse(localStorage.getItem('users')) || {};
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let currentDepositAddress = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateCountries();
+            checkAuthStatus();
+            setupDepositAmountListener();
+        });
+
+        function populateCountries() {
+            const select = document.getElementById('regCountry');
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.replace(/[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]/g, '').trim();
+                option.textContent = country;
+                select.appendChild(option);
+            });
+        }
+
+        function setupDepositAmountListener() {
+            const depositAmount = document.getElementById('depositAmount');
+            const depositBtn = document.getElementById('depositSubmitBtn');
+            
+            depositAmount.addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                depositBtn.disabled = !value || value < 100;
+            });
+        }
+
+        function checkAuthStatus() {
+            if (currentUser) {
+                showAuthenticatedContent();
+            } else {
+                hideAuthenticatedContent();
+            }
+        }
+
+        function showAuthenticatedContent() {
+            document.getElementById('loginBtn').style.display = 'none';
+            document.getElementById('registerBtn').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'inline-flex';
+            document.getElementById('plans').classList.add('show');
+            document.getElementById('dashboard').classList.add('show');
+            generatePlans();
+            updateDashboard();
+        }
+
+        function hideAuthenticatedContent() {
+            document.getElementById('loginBtn').style.display = 'inline-flex';
+            document.getElementById('registerBtn').style.display = 'inline-flex';
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('plans').classList.remove('show');
+            document.getElementById('dashboard').classList.remove('show');
+        }
+
+        // Mandatory Auth
+        function requireAuth(target) {
+            if (!currentUser) {
+                document.getElementById('authOverlay').style.display = 'flex';
+                return false;
+            }
+            if (target === 'plans') {
+                document.getElementById('plans').scrollIntoView({ behavior: 'smooth' });
+            }
+            return true;
+        }
+
+        // Separate Modals
+        function showLoginModal() {
+            hideAllModals();
+            document.getElementById('loginModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function showRegisterModal() {
+            hideAllModals();
+            document.getElementById('registerModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function switchToLogin() {
+            hideAllModals();
+            showLoginModal();
+        }
+
+        function switchToRegister() {
+            hideAllModals();
+            showRegisterModal();
+        }
+
+        function closeDepositModal() {
+            document.getElementById('depositModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function hideAllModals() {
+            document.querySelectorAll('.auth-modal').forEach(modal => modal.style.display = 'none');
+            document.querySelectorAll('.deposit-modal').forEach(modal => modal.style.display = 'none');
+            document.getElementById('authOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function generatePlans() {
+            const container = document.getElementById('plansContainer');
+            container.innerHTML = '';
+            investmentPlans.forEach(plan => {
+                const planCard = document.createElement('div');
+                planCard.className = `plan-card ${plan.featured ? 'featured' : ''}`;
+                planCard.innerHTML = `
+                    <div class="plan-number">${plan.number}</div>
+                    <div class="plan-amount">$${plan.amount}</div>
+                    <div class="plan-badge">${plan.profit} يومياً</div>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">مدة: ${plan.duration}</p>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0; font-size: 0.95rem;">مكافأة: ${plan.bonus}</p>
+                    ${plan.featured ? '<p style="color: var(--secondary); font-weight: 600; margin: 0.5rem 0;"><i class="fas fa-crown"></i> الأكثر طلباً ⭐</p>' : ''}
+                    <button class="btn-primary" onclick="showDepositModal(${plan.amount})" style="width: 100%; margin-top: 1.5rem;">
+                        <i class="fas fa-rocket" style="margin-left: 8px;"></i> إيداع $${plan.amount}
+                    </button>
+                `;
+                container.appendChild(planCard);
+            });
+        }
+
+        function getSmartDepositAddress() {
+            // Smart distribution: use user email hash to pick address
+            const hash = btoa(currentUser.email).slice(0, 2);
+            const index = parseInt(hash, 16) % depositAddresses.length;
+            return depositAddresses[index];
+        }
+
+        function showDepositModal(planAmount) {
+            if (!requireAuth()) return;
+            
+            currentDepositAddress = getSmartDepositAddress();
+            document.getElementById('depositAddress').querySelector('button').nextSibling.textContent = currentDepositAddress;
+            document.getElementById('depositAmount').value = planAmount;
+            document.getElementById('depositSubmitBtn').disabled = false;
+            
+            document.getElementById('depositModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function copyDepositAddress() {
+            navigator.clipboard.writeText(currentDepositAddress).then(() => {
+                const btn = event.target.closest('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.style.background = 'rgba(52,199,89,0.3)';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = 'rgba(255,255,255,0.2)';
+                }, 2000);
+            });
+        }
+
+        async function submitDeposit(event) {
+            event.preventDefault();
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            
+            if (!amount || amount < 100) {
+                alert('⚠️ الحد الأدنى للإيداع $100');
+                return;
+            }
+
+            const message = `💰 طلب إيداع جديد\n👤 ${currentUser.name}\n📧 ${currentUser.email}\n🌍 ${currentUser.country}\n💵 المبلغ: $${amount}\n🏦 عنوان الإيداع: ${currentDepositAddress}\n🔑 رمز الإيداع: ${currentUser.depositCode}\n⏰ ${new Date().toLocaleString('ar-SA')}`;
+            
+            await sendToTelegram(message);
+            closeDepositModal();
+            showNotification(`✅ تم تسجيل طلب الإيداع بنجاح!\n💰 المبلغ: $${amount}\n⏳ نحن في انتظار إيداعك على العنوان المخصص`);
+        }
+
+        async function register(event) {
+            event.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const country = document.getElementById('regCountry').value;
+            const password = document.getElementById('regPassword').value;
+            const walletAddress = document.getElementById('walletAddressReg').value;
+
+            if (users[email]) {
+                alert('هذا البريد الإلكتروني مستخدم بالفعل');
+                return;
+            }
+
+            const depositCode = Math.random().toString(36).substr(2, 12).toUpperCase();
+
+            const newUser = {
+                name, email, country, password, walletAddress,
+                balance: 0,
+                depositCode,
+                investments: [],
+                joinDate: new Date().toISOString()
+            };
+
+            users[email] = newUser;
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // Send only user info without wallet addresses
+            await sendToTelegram(`🎉 حساب جديد!\n👨‍💼 ${name}\n📧 ${email}\n🌍 ${country}\n🔑 رمز الإيداع: ${depositCode}`);
+
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            hideAllModals();
+            showAuthenticatedContent();
+            showNotification(`🎉 تم إنشاء حسابك بنجاح!\n🔑 رمز إيداعك: ${depositCode}`);
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const depositCode = document.getElementById('loginDepositCode').value;
+
+            if (users[email] && users[email].password === password && users[email].depositCode === depositCode) {
+                currentUser = users[email];
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                hideAllModals();
+                showAuthenticatedContent();
+                showNotification('✅ تم تسجيل الدخول بنجاح!');
+            } else {
+                alert('⚠️ بيانات الدخول أو رمز الإيداع غير صحيح');
+            }
+        }
+
+        function updateDashboard() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userBalance').textContent = `$${currentUser.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('walletAddress').value = currentUser.walletAddress || '';
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            hideAuthenticatedContent();
+            showNotification('👋 تم تسجيل الخروج بنجاح');
+        }
+
+        async function sendToTelegram(message) {
+            try {
+                const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+                await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+            } catch(e) { console.log('Telegram error:', e); }
+        }
+
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.innerHTML = message;
+            notif.style.display = 'block';
+            notif.style.whiteSpace = 'pre-line';
+            setTimeout(() => notif.style.display = 'none', 7000);
+        }
+
+        // Close modals on outside click
+        window.onclick = (e) => {
+            if (e.target.classList.contains('auth-modal') || e.target.classList.contains('deposit-modal')) {
+                hideAllModals();
+            }
+        };
+
+        // ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                hideAllModals();
+            }
+        });
+    </script>
+</body>
+</html>
